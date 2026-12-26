@@ -23,7 +23,7 @@ use RecursiveIteratorIterator;
  *     and `orderBy('distance')` (optionally with asc/desc): "pro".
  *  5. A value is "known" when the same file uses it with rule 2 or 3 anywhere. Only on known
  *     values are the generic names lat, lng, zoom, address and the old top-level part names
- *     (number, city, postcode, county, state, country) reported, as "lite".
+ *     (number, city, postcode, county, state, country, address2, countryCode, stateCode) reported, as "lite".
  * One finding per chain. Findings are ordered by position in the file.
  */
 final class TemplateScanner
@@ -33,7 +33,7 @@ final class TemplateScanner
 
     private const PRO_VARIABLE_METHODS = ['embed', 'img', 'imgSrcSet', 'getLatLngFromAddress', 'getUserLocation'];
     private const RENDER_METHODS = ['embed', 'img', 'imgSrcSet'];
-    private const GENERIC_VALUES = ['lat', 'lng', 'zoom', 'address', 'number', 'city', 'postcode', 'county', 'state', 'country'];
+    private const GENERIC_VALUES = ['lat', 'lng', 'zoom', 'address', 'number', 'city', 'postcode', 'county', 'state', 'country', 'address2', 'countryCode', 'stateCode'];
     private const QUERY_KEYS = ['location', 'radius', 'coordinate'];
 
     private const HINTS = [

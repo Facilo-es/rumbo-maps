@@ -26,7 +26,7 @@ Version 1.x (for Craft 5) gets security fixes for 5 years from the release of 1.
 
 When that period ends, we will say so in the changelog. Only the latest 1.x release is supported.
 
-Version 2.x (for Craft 6) is in beta until Craft 6 is released. Beta versions get fixes in the next beta, not patch releases.
+Version 2.x (for Craft 6) will be in beta until Craft 6 is released. Beta versions get fixes in the next beta, not patch releases.
 
 ## How Rumbo Maps protects your site
 

@@ -4,6 +4,8 @@ Rumbo Maps copies every location and field setting from **Maps by Ether Creative
 
 > **Keep Maps installed until the move is done.** Uninstalling Maps deletes its `maps` table, and with it every location. Rumbo reads that table straight from the database and never runs Maps' own code, so the move works even if Maps no longer loads on your Craft version.
 
+Tested with Maps 5.0.4 and 5.2.0.
+
 ## Before you start
 
 1. Back up your database.
@@ -53,7 +55,7 @@ The move is a normal field type change in project config. When you apply project
 
 1. Look over your pages.
 2. Uninstall Maps.
-3. You're ready for Craft 6: Rumbo Maps 2.x runs on it with the same field data.
+3. If the report lists an address service, a map style or a Nominatim address, set it in Rumbo's settings.
 
 ## What comes across
 
@@ -61,14 +63,17 @@ The move is a normal field type change in project config. When you apply project
 |---|---|
 | Owner, site and field | The same element, site and field |
 | `lat`, `lng`, `zoom`, `address` | The same |
-| Parts: number, address, city, postcode, county, state, country | `number`, `street`, `city`, `postcode`, `county`, `state`, `country`. `countryCode` is filled from the country name, and left empty if it can't be matched |
+| Parts: number, address, city, postcode, county, state, country | `number`, `street`, `city`, `postcode`, `county`, `state`, `country` |
+| Parts added in Maps 5.2: name, address2, stateCode | `name`, `address2`, `stateCode` |
+| Part added in Maps 5.2: countryCode | `countryCode`, when it's a two-letter code. Otherwise it's worked out from the country name. If neither works it's left empty, and the report says in how many locations |
 | Parts in the older 2019 format | Converted the same way |
 | planet, system, arm, galaxy, group, cluster, supercluster | Dropped |
 | Default location and zoom, editor height, hide coordinates | The same |
 | Country restriction | The field's country restriction |
 | Boundary restriction | The search bias area |
-| Geocoding service (Nominatim, Google, Mapbox, HERE, Apple, MapTiler) | The same service. Add its key in the plugin settings, next to **Address lookups** |
-| Map tiles | OpenFreeMap: dark styles become Dark, light and grey styles Positron, street styles Bright, and anything else Liberty. Old Carto, Wikimedia and HERE tiles have no exact match, and the report says which style they got |
+| Geocoding service (Nominatim, Google, Mapbox, HERE, Apple, MapTiler) | Not switched for you. The report names it: choose it and add its key in the plugin settings, under **Address lookups** |
+| Your own Nominatim address | Not switched for you. The report reminds you to add it in the plugin settings |
+| Map tiles | Your maps use the style chosen in the plugin settings (OpenFreeMap Positron to begin with). The report names your old tiles and the nearest OpenFreeMap style |
 | what3words grid and field, search type restriction, "Use current location" in the editor | Not in Rumbo. The report lists them |
 
 Empty maps, and rows with no latitude or longitude, are skipped and listed in the report.
@@ -79,4 +84,4 @@ Rumbo works out distances on the mean Earth radius (6,371.0088 km). Maps used a 
 
 ## Old calls are a bridge
 
-The old Twig calls are kept in Rumbo Maps 1.x and 2.x so your site keeps working, and `craft.maps` is only registered while Maps itself isn't installed. For new templates, use Rumbo's own API, described in [the guide](README.md).
+The old Twig calls are kept in Rumbo Maps so your site keeps working, and `craft.maps` is only registered while Maps itself isn't installed. For new templates, use Rumbo's own API, described in [the guide](README.md).

@@ -9,7 +9,7 @@ namespace facilo\rumbo\Core;
  */
 final class AddressParts
 {
-    public const KEYS = ['number', 'street', 'city', 'postcode', 'county', 'state', 'country', 'countryCode'];
+    public const KEYS = ['number', 'street', 'city', 'postcode', 'county', 'state', 'country', 'countryCode', 'name', 'address2', 'stateCode'];
 
     public readonly ?string $number;
     public readonly ?string $street;
@@ -19,6 +19,9 @@ final class AddressParts
     public readonly ?string $state;
     public readonly ?string $country;
     public readonly ?string $countryCode;
+    public readonly ?string $name;
+    public readonly ?string $address2;
+    public readonly ?string $stateCode;
 
     public function __construct(
         mixed $number = null,
@@ -29,6 +32,9 @@ final class AddressParts
         mixed $state = null,
         mixed $country = null,
         mixed $countryCode = null,
+        mixed $name = null,
+        mixed $address2 = null,
+        mixed $stateCode = null,
     ) {
         $this->number = self::clean($number);
         $this->street = self::clean($street);
@@ -37,6 +43,9 @@ final class AddressParts
         $this->county = self::clean($county);
         $this->state = self::clean($state);
         $this->country = self::clean($country);
+        $this->name = self::clean($name);
+        $this->address2 = self::clean($address2);
+        $this->stateCode = self::clean($stateCode);
 
         $code = self::clean($countryCode);
         $this->countryCode = $code !== null && preg_match('/^[A-Za-z]{2}$/', $code) ? strtoupper($code) : null;
@@ -54,10 +63,13 @@ final class AddressParts
             $data['state'] ?? null,
             $data['country'] ?? null,
             $data['countryCode'] ?? null,
+            $data['name'] ?? null,
+            $data['address2'] ?? null,
+            $data['stateCode'] ?? null,
         );
     }
 
-    /** The 8 parts, in a fixed order, null when unknown. */
+    /** The 11 parts, in a fixed order, null when unknown. */
     public function toArray(): array
     {
         $out = [];
@@ -74,7 +86,7 @@ final class AddressParts
         return array_filter($this->toArray(), static fn($v) => $v !== null) === [];
     }
 
-    /** One line in the usual European order: "Street Number, Postcode City, State, Country". */
+    /** One line in the usual European order: "Street Number, Address line 2, Postcode City, State, Country". */
     public function oneLine(): string
     {
         $street = trim(($this->street ?? '') . ' ' . ($this->number ?? ''));
@@ -82,7 +94,7 @@ final class AddressParts
         $state = $this->state !== $this->city ? $this->state : null;
 
         return implode(', ', array_filter(
-            [$street, $locality, $state, $this->country],
+            [$street, $this->address2, $locality, $state, $this->country],
             static fn($v) => $v !== null && $v !== '',
         ));
     }

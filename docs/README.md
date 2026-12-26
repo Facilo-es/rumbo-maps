@@ -17,7 +17,7 @@ Put your shops, offices or venues on a map and let people find the nearest one. 
 
 ## Requirements
 
-Craft CMS 5.5 or later, PHP 8.2 or later, and MySQL, MariaDB or PostgreSQL. Rumbo Maps 2.x runs on Craft 6.
+Craft CMS 5.5 or later, PHP 8.2 or later, and MySQL, MariaDB or PostgreSQL.
 
 ## Setup
 
@@ -39,6 +39,8 @@ Craft CMS 5.5 or later, PHP 8.2 or later, and MySQL, MariaDB or PostgreSQL. Rumb
   <a href="{{ place.directionsUrl() }}">Get directions</a>
 {% endif %}
 ```
+
+The address parts are `name`, `number`, `street`, `address2`, `city`, `postcode`, `county`, `state`, `stateCode`, `country` and `countryCode`.
 
 `directionsUrl()` takes `'google'` (the default), `'apple'` or `'osm'`.
 

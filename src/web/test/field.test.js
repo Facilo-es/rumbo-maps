@@ -14,7 +14,7 @@ function fakeAdapter() {
 const N = 'fields[place]';
 function field(value, extra = {}) {
   const cfg = { ...extra, name: N, value, suggestUrl: '/actions/rumbo-maps/geocode/suggest', reverseUrl: '/actions/rumbo-maps/geocode/reverse', countries: ['es'] };
-  const parts = ['number', 'street', 'city', 'postcode', 'county', 'state', 'country', 'countryCode'].map((p) => `<input type="hidden" name="${N}[parts][${p}]" value="">`).join('');
+  const parts = ['number', 'street', 'city', 'postcode', 'county', 'state', 'country', 'countryCode', 'name', 'address2', 'stateCode'].map((p) => `<input type="hidden" name="${N}[parts][${p}]" value="">`).join('');
   document.body.innerHTML = `<div class="rumbo-field" data-rumbo-field><script type="application/json" data-rumbo-field-config>${JSON.stringify(cfg)}</script>
     <input type="hidden" name="${N}[lat]" value=""><input type="hidden" name="${N}[lng]" value=""><input type="hidden" name="${N}[zoom]" value="">
     <input type="hidden" name="${N}[source]" value=""><input type="text" name="${N}[address]" value="">${parts}</div>`;
@@ -49,6 +49,16 @@ describe('Location field editor', () => {
     expect(val('source')).toBe('manual');
     expect(val('address')).toBe(PICK.address);
     expect(val('parts][street')).toBe('Calle Mayor');
+  });
+
+  it('keeps the name, second line and state code of a moved location, and a new pick replaces them', () => {
+    const parts = { name: 'Local 1', street: 'Calle Mayor', address2: 'Planta 2', city: 'Madrid', stateCode: 'MD' };
+    const f = mountField(field({ lat: '40.4', lng: '-3.7', zoom: 12, address: 'Calle Mayor', parts }), { createMap: () => adapter });
+    expect(['name', 'address2', 'stateCode'].map((p) => val('parts][' + p))).toEqual(['Local 1', 'Planta 2', 'MD']);
+    adapter.handlers.drag([-3.71, 40.42]);
+    expect(val('parts][address2')).toBe('Planta 2');
+    f.pick(PICK);
+    expect(['name', 'address2', 'stateCode'].map((p) => val('parts][' + p))).toEqual(['', '', '']);
   });
 
   it('Clear empties every input and removes the pin', () => {

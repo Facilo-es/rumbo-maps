@@ -1,6 +1,19 @@
 # Release Notes for Rumbo Maps
 
-## 1.0.0 - Unreleased
+## 1.0.1 - 2026-12-26
+
+Tested with Maps 5.2.0.
+
+### Added
+- Three address parts in Twig, GraphQL and the editor: `name`, `address2` and `stateCode`.
+- The move report now names the plugin settings that work differently in Rumbo: map tiles, the address service and your own Nominatim address.
+
+### Fixed
+- Locations saved with Maps 5.2 keep their street, name, second address line, state code and country code. If you already moved with 1.0.0, those locations show them again after updating, unless you have saved the entry since.
+- The move report counts the country codes that can't be kept, because they aren't two letters and there's no country name to work them out from.
+- A location search with an endless radius, such as `1e999` in the page address, no longer breaks the page.
+
+## 1.0.0 - 2026-11-13
 
 ### Added
 - Location field with address search, a draggable pin and address parts, working in Matrix and slideouts.

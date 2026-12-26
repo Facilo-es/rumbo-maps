@@ -132,7 +132,7 @@ class Location extends Field implements PreviewableFieldInterface
         if (is_string($parts)) {
             $parts = Json::decodeIfJson($parts) ?: [];
         }
-        if (is_array($parts) && $parts && !array_key_exists('countryCode', $parts) && !isset($value['source'])) {
+        if (is_array($parts) && $parts && !isset($value['source']) && EtherMapping::isOldParts($parts)) {
             $converted = EtherMapping::convert($value);
             if ($converted['ok']) {
                 $value = array_merge($value, $converted['row']);
@@ -148,7 +148,8 @@ class Location extends Field implements PreviewableFieldInterface
             unset($value['original']);
             $before = \facilo\rumbo\Core\AddressParts::fromArray((array)($original['parts'] ?? []))->toArray();
             $now = \facilo\rumbo\Core\AddressParts::fromArray((array)($value['parts'] ?? []));
-            if ($now->toArray() != $before && (string)($value['address'] ?? '') === (string)($original['address'] ?? '')) {
+            // A name isn't part of the address line.
+            if (array_diff_key($now->toArray(), ['name' => 1]) != array_diff_key($before, ['name' => 1]) && (string)($value['address'] ?? '') === (string)($original['address'] ?? '')) {
                 $value['address'] = $now->oneLine();
             }
         }
@@ -235,6 +236,8 @@ class Location extends Field implements PreviewableFieldInterface
             'county' => $t('County'),
             'state' => $t('State or region'),
             'country' => $t('Country'),
+            'name' => $t('Name'),
+            'address2' => $t('Address line 2'),
             'latitude' => $t('Latitude'),
             'longitude' => $t('Longitude'),
             'notFound' => $t('We couldn’t find that address. Try adding a town or postcode, or place the pin by hand.'),

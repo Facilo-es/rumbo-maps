@@ -72,7 +72,7 @@ final class ProvidersTest extends TestCase
         $p = $r->parts->toArray();
         self::assertSame(
             ['number' => '1', 'street' => 'Calle Mayor', 'city' => 'Madrid', 'postcode' => '28013', 'state' => 'Comunidad de Madrid', 'country' => 'España', 'countryCode' => 'ES'],
-            array_diff_key($p, ['county' => 0]),
+            array_diff_key($p, ['county' => 0, 'name' => 0, 'address2' => 0, 'stateCode' => 0]),
         );
         self::assertCount(1, $http->requests);
         self::assertStringStartsWith('https://', $http->lastUrl());

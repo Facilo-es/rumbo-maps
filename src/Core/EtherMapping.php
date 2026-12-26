@@ -19,8 +19,12 @@ final class EtherMapping
         'county' => ['county', 'administrative_area_level_2'],
         'state' => ['state', 'administrative_area_level_1'],
         'country' => ['country'],
+        'name' => ['name'],
+        'address2' => ['address2', 'subpremise'],
+        'stateCode' => ['stateCode', 'administrative_area_level_1_short'],
     ];
 
+    private const PUBLIC_NOMINATIM = 'https://nominatim.openstreetmap.org';
     private const DEFAULT_LAT = '40.416800000';
     private const DEFAULT_LNG = '-3.703800000';
     private const DEFAULT_ZOOM = 15;
@@ -97,8 +101,11 @@ final class EtherMapping
             ));
         }
 
+        $code = self::firstString($old, ['countryCode']);
         $short = self::firstString($old, ['country_short']);
-        if ($short !== null && preg_match('/^[A-Za-z]{2}$/', $short)) {
+        if ($code !== null && preg_match('/^[A-Za-z]{2}$/', $code)) {
+            $values['countryCode'] = strtoupper($code);
+        } elseif ($short !== null && preg_match('/^[A-Za-z]{2}$/', $short)) {
             $values['countryCode'] = strtoupper($short);
             if ($values['country'] === $short) {
                 $values['country'] = null;
@@ -108,6 +115,22 @@ final class EtherMapping
         }
 
         return AddressParts::fromArray($values);
+    }
+
+    /** True when parts are in one of the old plugin's shapes: no "street" of ours, and no country code or a key we never write. */
+    public static function isOldParts(array $parts): bool
+    {
+        return !array_key_exists('street', $parts)
+            && (!array_key_exists('countryCode', $parts) || array_diff(array_keys($parts), AddressParts::KEYS) !== []);
+    }
+
+    /** The old country code when it can't be kept: it isn't a two-letter code and the country name gives none. */
+    public static function lostCountryCode(mixed $old): ?string
+    {
+        $old = is_string($old) ? json_decode($old, true) : $old;
+        $code = is_array($old) ? self::firstString($old, ['countryCode']) : null;
+
+        return $code !== null && self::parts($old)->countryCode === null ? $code : null;
     }
 
     /**
@@ -172,7 +195,7 @@ final class EtherMapping
         $settings['mapStyle'] = self::styleForTiles($tiles);
         if ($tiles !== '') {
             $notCarried[] = sprintf(
-                'Map tiles “%s” → %s',
+                'Map tiles “%s” → choose the map style in Rumbo’s settings (nearest: %s)',
                 self::tilesLabel($tiles),
                 self::STYLE_LABELS[$settings['mapStyle']],
             );
@@ -182,6 +205,13 @@ final class EtherMapping
         $settings['provider'] = self::PROVIDERS[$service] ?? 'nominatim';
         if ($service !== '' && !isset(self::PROVIDERS[$service])) {
             $notCarried[] = sprintf('Address service “%s” → not in Rumbo, OpenStreetMap (Nominatim) used', $old['geoService']);
+        } elseif ($settings['provider'] !== 'nominatim') {
+            $notCarried[] = sprintf('Address service “%s” → choose it and add its key in Rumbo’s settings', self::BRANDS[$settings['provider']]);
+        }
+
+        $url = is_string($old['nominatimBaseUrl'] ?? null) ? rtrim(trim($old['nominatimBaseUrl']), '/') : '';
+        if ($url !== '' && $url !== self::PUBLIC_NOMINATIM) {
+            $notCarried[] = 'Your own Nominatim address → add it in Rumbo’s settings';
         }
 
         foreach ($old as $key => $value) {

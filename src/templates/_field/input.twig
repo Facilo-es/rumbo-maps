@@ -10,20 +10,23 @@
   {% endfor %}
   {# What the editor started from, so a hand edit of the parts can rebuild the address line. #}
   <input type="hidden" name="{{ name }}[original]" value="{{ {address: v.address ?? '', parts: parts}|json_encode }}">
-  {% for part in ['number', 'countryCode'] %}
+  {# A name or second address line shows as a box below only when the location has one. #}
+  {% for part in ['number', 'countryCode', 'stateCode', 'name', 'address2']|filter(p => p not in ['name', 'address2'] or not (parts[p] ?? '')) %}
     <input type="hidden" name="{{ name }}[parts][{{ part }}]" value="{{ parts[part] ?? '' }}">
   {% endfor %}
   <div class="rumbo-field__parts" data-rumbo-parts style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 12px;margin-top:12px">
     {% for part, label in {
+      name: 'Name',
       street: 'Street and number',
+      address2: 'Address line 2',
       city: 'City',
       postcode: 'Postcode',
       county: 'County',
       state: 'State or region',
       country: 'Country',
-    } %}
+    }|filter((l, p) => p not in ['name', 'address2'] or (parts[p] ?? '')) %}
       {% set inputId = (name ~ '-part-' ~ part)|namespaceInputId %}
-      <div class="rumbo-field__part"{% if part == 'street' %} style="grid-column:1/-1"{% endif %}>
+      <div class="rumbo-field__part"{% if part in ['name', 'street', 'address2'] %} style="grid-column:1/-1"{% endif %}>
         <label for="{{ inputId }}" class="light" style="display:block;font-size:12px;margin-bottom:2px">{{ label|t('rumbo-maps') }}</label>
         <input type="text" class="text fullwidth" id="{{ inputId }}" name="{{ name }}[parts][{{ part }}]" value="{{ parts[part] ?? '' }}" autocomplete="off">
       </div>

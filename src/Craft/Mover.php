@@ -46,6 +46,7 @@ class Mover extends Component
             ->orderBy(['name' => SORT_ASC])
             ->all();
         $out = [];
+        $siteNotes = self::siteNotes();
         foreach ($rows as $row) {
             $settings = Json::decodeIfJson($row['settings'] ?? '') ?: [];
             $move = $this->lastMove((int)$row['id']);
@@ -61,7 +62,7 @@ class Mover extends Component
                 'moved' => $row['type'] !== self::OLD_TYPE,
                 'locations' => $old['rows'] - $old['skipped'],
                 'skipped' => $old['skipped'],
-                'settings' => $row['type'] === self::OLD_TYPE ? EtherMapping::convertSettings($settings) : null,
+                'settings' => $row['type'] === self::OLD_TYPE ? self::withNotes(EtherMapping::convertSettings($settings), $siteNotes) : null,
                 'usedIn' => $this->usedIn((int)$row['id']),
                 'move' => $move,
             ];
@@ -115,7 +116,7 @@ class Mover extends Component
             return null;
         }
         $converted = EtherMapping::convertSettings(is_array($event->oldValue['settings'] ?? null) ? $event->oldValue['settings'] : []);
-        $moveId = $this->start((int)$fieldId, ['fromProjectConfig' => true, 'notCarried' => $converted['notCarried']]);
+        $moveId = $this->start((int)$fieldId, ['fromProjectConfig' => true, 'notCarried' => array_merge($converted['notCarried'], self::siteNotes())]);
         Craft::info("Field $uid changed from Maps to Rumbo through project config. Queued move $moveId to copy its locations.", 'rumbo-maps');
         Queue::push(new MoveJob(['moveId' => $moveId]));
         return $moveId;
@@ -168,15 +169,17 @@ class Mover extends Component
             }
             $skips = ['empty' => 0, 'missing-lat-lng' => 0];
             $ok = 0;
-            $this->each($field['id'], 0, function(array $old) use (&$skips, &$ok) {
+            $lostCodes = 0;
+            $this->each($field['id'], 0, function(array $old) use (&$skips, &$ok, &$lostCodes) {
                 $converted = EtherMapping::convert($old);
                 $converted['ok'] ? $ok++ : $skips[$converted['reason']]++;
+                $lostCodes += $converted['ok'] && EtherMapping::lostCountryCode($old['parts'] ?? null) !== null ? 1 : 0;
             }, null, true);
             $report[$field['handle']] = [
                 'name' => $field['name'],
                 'locations' => $ok,
                 'skipped' => $skips,
-                'notCarried' => $field['settings']['notCarried'] ?? [],
+                'notCarried' => array_merge($field['settings']['notCarried'] ?? [], self::codeNote($lostCodes)),
             ];
         }
         return $report;
@@ -211,7 +214,7 @@ class Mover extends Component
         }
         $fieldId = (int)$move['fieldId'];
         $report = self::decodeReport($move['report'] ?? null);
-        $report += ['copied' => 0, 'skipped' => ['empty' => 0, 'missing-lat-lng' => 0], 'notCarried' => [], 'messages' => []];
+        $report += ['copied' => 0, 'skipped' => ['empty' => 0, 'missing-lat-lng' => 0], 'lostCountryCodes' => 0, 'notCarried' => [], 'messages' => []];
         if (!$this->oldTableExists()) {
             return $this->finish($moveId, 'failed', $report, 'The Maps table is gone, so there is nothing to copy. Run the move before uninstalling Maps.');
         }
@@ -231,6 +234,7 @@ class Mover extends Component
                     $report['skipped'][$converted['reason']]++;
                     return;
                 }
+                $report['lostCountryCodes'] += EtherMapping::lostCountryCode($old['parts'] ?? null) !== null ? 1 : 0;
                 $value = new LocationValue($converted['row']);
                 $batch[] = ['elementId' => (int)$old['ownerId'], 'siteId' => (int)$old['ownerSiteId'], 'fieldId' => $fieldId]
                     + Plugin::getInstance()->locations->row($value);
@@ -264,6 +268,7 @@ class Mover extends Component
         if (!empty($report['fromProjectConfig'])) {
             // The type already changed through project config, so there is nothing to roll back to.
             // Copied rows stay: they are correct, and a field with some rows beats one with none.
+            $report['notCarried'] = array_values(array_unique(array_merge($report['notCarried'], self::codeNote($report['lostCountryCodes']))));
             return $copiedOk
                 ? $this->finish($moveId, 'done', $report, null)
                 : $this->finish($moveId, 'failed', $report, "Counts didn't match (Maps $expected, Rumbo $newCount). The field already uses Rumbo through project config, so it was not switched back. The Maps table is untouched.");
@@ -272,7 +277,7 @@ class Mover extends Component
             $this->rollBack($fieldId);
             return $this->finish($moveId, 'rolledBack', $report, "Counts didn't match (Maps $expected, Rumbo $newCount), so this field was rolled back and still uses Maps.");
         }
-        $report['notCarried'] = $this->switchType($fieldId);
+        $report['notCarried'] = array_merge($this->switchType($fieldId), self::siteNotes(), self::codeNote($report['lostCountryCodes']));
         return $this->finish($moveId, 'done', $report, null);
     }
 
@@ -314,6 +319,29 @@ class Mover extends Component
             }
         }
         return [];
+    }
+
+    /**
+     * What the old plugin's own settings hold that a field can't carry: map tiles, address service, Nominatim address.
+     *
+     * @return list<string>
+     */
+    private static function siteNotes(): array
+    {
+        $old = Craft::$app->getProjectConfig()->get('plugins.simplemap.settings');
+        return is_array($old) ? EtherMapping::convertPluginSettings($old)['notCarried'] : [];
+    }
+
+    /** @return list<string> */
+    private static function codeNote(int $lost): array
+    {
+        return $lost ? ["Country codes that aren’t two letters, with no country name to work them out from → left empty (locations: $lost)"] : [];
+    }
+
+    private static function withNotes(array $converted, array $notes): array
+    {
+        $converted['notCarried'] = array_merge($converted['notCarried'], $notes);
+        return $converted;
     }
 
     /** Switches the field type through Craft's Fields service, keeping handle, name, instructions and layouts. */

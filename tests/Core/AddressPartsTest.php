@@ -33,6 +33,14 @@ final class AddressPartsTest extends TestCase
         self::assertArrayNotHasKey('planet', $p->toArray());
     }
 
+    public function testNameSecondLineAndStateCode(): void
+    {
+        $p = AddressParts::fromArray(['name' => ' Tienda Sol ', 'street' => 'Calle Mayor', 'number' => 1, 'address2' => 'Planta 2', 'city' => 'Madrid', 'stateCode' => 'MD']);
+        self::assertSame(['Tienda Sol', 'Planta 2', 'MD'], [$p->name, $p->address2, $p->stateCode]);
+        self::assertSame($p->toArray(), AddressParts::fromArray($p->toArray())->toArray());
+        self::assertSame('Calle Mayor 1, Planta 2, Madrid', $p->oneLine());
+    }
+
     public function testOneLineAndIsEmpty(): void
     {
         $p = new AddressParts('1', 'Calle Mayor', 'Madrid', '28013', null, 'Comunidad de Madrid', 'España', 'ES');

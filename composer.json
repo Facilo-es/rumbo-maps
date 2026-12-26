@@ -2,7 +2,7 @@
   "name": "facilo/rumbo-maps",
   "description": "Maps, address search and a store locator for Craft. Moves your Maps locations and templates in one click.",
   "type": "craft-plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "proprietary",
   "homepage": "https://facilo.es/proyectos/rumbo-maps/",
   "keywords": [

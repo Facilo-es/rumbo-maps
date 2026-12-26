@@ -97,8 +97,8 @@ class Locations extends Component
                 $value->lng = $result ? LocationValue::decimal($result->lng) : null;
                 $value->source = $result->source ?? $failSource;
                 $value->geocodedAt = $result ? $now : null;
-                if ($result && !array_filter(array_diff_key($value->parts, ['countryCode' => 1, 'address' => 1]))) {
-                    $value = new LocationValue(['parts' => $result->parts->toArray()] + $value->toArray());
+                if ($result && !array_filter(array_diff_key($value->parts, ['countryCode' => 1, 'address' => 1, 'name' => 1, 'address2' => 1]))) {
+                    $value = new LocationValue(['parts' => array_filter(array_intersect_key($value->parts, ['name' => 1, 'address2' => 1])) + $result->parts->toArray()] + $value->toArray());
                 }
                 $element->setFieldValue($field->handle, $value);
                 $element->resaving = true;

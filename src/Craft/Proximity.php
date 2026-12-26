@@ -25,6 +25,8 @@ use yii\db\Expression;
 class Proximity extends Component
 {
     private const EARTH_KM = 6371.0088;
+    /** Reaches the whole Earth in km or miles; also keeps 1e999 from reaching the SQL as INF. */
+    private const MAX_WITHIN = 50000.0;
 
     /** The last reason a search point couldn't be found, for the locator and the log. */
     public ?string $lastError = null;
@@ -73,7 +75,7 @@ class Proximity extends Component
         $near = $covers ?? $params['near'] ?? $params['location'] ?? (isset($params['coordinate']) ? ['coordinate' => $params['coordinate']] : null) ?? (isset($params['lat']) ? $params : null);
         $country = isset($params['country']) && is_string($params['country']) ? strtoupper(substr($params['country'], 0, 2)) : null;
         $within = $params['within'] ?? $params['radius'] ?? null;
-        $within = is_numeric($within) && $within > 0 ? (float)$within : null;
+        $within = is_numeric($within) && $within > 0 ? min((float)$within, self::MAX_WITHIN) : null;
 
         $point = $this->resolve($near, $country);
         $t = 'rumbo_' . preg_replace('/\W/', '', $handle);

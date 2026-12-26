@@ -17,7 +17,7 @@ export const FIELD_STRINGS = {
   providerError: '{provider} said: {message}. Check your key on the Test my keys page.',
 };
 
-const PARTS = ['number', 'street', 'city', 'postcode', 'county', 'state', 'country', 'countryCode'];
+const PARTS = ['number', 'street', 'city', 'postcode', 'county', 'state', 'country', 'countryCode', 'name', 'address2', 'stateCode'];
 let uid = 0;
 
 function el(doc, tag, cls, attrs) {

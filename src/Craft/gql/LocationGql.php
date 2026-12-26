@@ -3,6 +3,7 @@
 namespace facilo\rumbo\Craft\gql;
 
 use craft\gql\GqlEntityRegistry;
+use facilo\rumbo\Core\AddressParts;
 use facilo\rumbo\Craft\fields\Location;
 use facilo\rumbo\Craft\LocationValue;
 use GraphQL\Type\Definition\InputObjectType;
@@ -20,7 +21,7 @@ class LocationGql
         }
         $parts = new ObjectType([
             'name' => 'RumboAddressParts',
-            'fields' => array_fill_keys(['number', 'street', 'city', 'postcode', 'county', 'state', 'country', 'countryCode'], Type::string()),
+            'fields' => array_fill_keys(AddressParts::KEYS, Type::string()),
         ]);
         return GqlEntityRegistry::createEntity($name, new ObjectType([
             'name' => $name,

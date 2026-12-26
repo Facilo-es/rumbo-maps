@@ -108,11 +108,44 @@ final class EtherMappingTest extends TestCase
     {
         $out = EtherMapping::convertPluginSettings(['mapTiles' => 'carto.light', 'geoService' => 'google', 'mapToken' => '$MAP_TOKEN', 'geoToken' => 'abc', 'other' => 1]);
         self::assertSame(['mapStyle' => 'positron', 'provider' => 'google', 'mapToken' => '$MAP_TOKEN', 'geoToken' => 'abc'], $out['settings']);
-        self::assertCount(1, $out['notCarried']);
+        self::assertCount(2, $out['notCarried']);
+        self::assertStringContainsString('nearest: OpenFreeMap Positron', $out['notCarried'][0]);
+        self::assertStringContainsString('Address service “Google”', $out['notCarried'][1]);
+        self::assertStringNotContainsString('abc', implode($out['notCarried']));
+        self::assertStringNotContainsString('MAP_TOKEN', implode($out['notCarried']));
+
+        self::assertCount(0, EtherMapping::convertPluginSettings(['geoService' => 'nominatim', 'nominatimBaseUrl' => 'https://nominatim.openstreetmap.org/'])['notCarried']);
+        self::assertStringContainsString('own Nominatim', EtherMapping::convertPluginSettings(['nominatimBaseUrl' => 'https://geo.example.com'])['notCarried'][0]);
 
         $unknown = EtherMapping::convertPluginSettings(['geoService' => 'what3words']);
         self::assertSame('nominatim', $unknown['settings']['provider']);
         self::assertStringContainsString('what3words', $unknown['notCarried'][0]);
+    }
+
+    /** Maps 5.2 writes the street under "address" and adds name, address2, countryCode and stateCode. */
+    public function testPartsWrittenByMaps52(): void
+    {
+        $old = ['name' => 'Local 1', 'number' => '4', 'address' => 'Calle Mayor', 'address2' => 'Planta 2', 'city' => 'Madrid', 'postcode' => '28013',
+            'county' => 'Madrid', 'state' => 'Comunidad de Madrid', 'stateCode' => 'MD', 'country' => 'España', 'countryCode' => 'es', 'planet' => 'Earth'];
+        self::assertTrue(EtherMapping::isOldParts($old));
+        self::assertSame(
+            ['number' => '4', 'street' => 'Calle Mayor', 'city' => 'Madrid', 'postcode' => '28013', 'county' => 'Madrid', 'state' => 'Comunidad de Madrid',
+                'country' => 'España', 'countryCode' => 'ES', 'name' => 'Local 1', 'address2' => 'Planta 2', 'stateCode' => 'MD'],
+            EtherMapping::parts($old)->toArray(),
+        );
+        self::assertNull(EtherMapping::lostCountryCode($old));
+        self::assertFalse(EtherMapping::isOldParts(EtherMapping::parts($old)->toArray()));
+        self::assertTrue(EtherMapping::isOldParts(['number' => '4', 'city' => 'Madrid']));
+        self::assertTrue(EtherMapping::isOldParts(['route' => 'Calle Mayor', 'locality' => 'Madrid', 'countryCode' => 'ES']));
+        self::assertFalse(EtherMapping::isOldParts(['city' => 'Madrid', 'countryCode' => 'ES']));
+    }
+
+    public function testCountryCodeThatCannotBeKeptIsReported(): void
+    {
+        self::assertSame('ESP', EtherMapping::lostCountryCode(['countryCode' => 'ESP']));
+        self::assertNull(EtherMapping::lostCountryCode(['countryCode' => 'ESP', 'country' => 'Spain']));
+        self::assertNull(EtherMapping::lostCountryCode(['countryCode' => '']));
+        self::assertNull(EtherMapping::lostCountryCode(null));
     }
 
     public function testStyleForTiles(): void
