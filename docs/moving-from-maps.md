@@ -1,6 +1,6 @@
 # Moving from Maps
 
-Rumbo Maps copies every location and field setting from **Maps by Ether Creative** in one go. Your field handles stay the same, so your templates keep working. Rumbo Maps isn't made by or linked to Ether Creative: we only read its database rows to move them.
+Rumbo Maps copies every location and field setting from **Maps by Ether Creative** in one go. Your field handles stay the same, so your templates keep working with [small differences](#small-differences), such as rounded distances. Rumbo Maps isn't made by or linked to Ether Creative: we only read its database rows to move them.
 
 > **Keep Maps installed until the move is done.** Uninstalling Maps deletes its `maps` table, and with it every location. Rumbo reads that table straight from the database and never runs Maps' own code, so the move works even if Maps no longer loads on your Craft version.
 
@@ -78,10 +78,17 @@ The move is a normal field type change in project config. When you apply project
 
 Empty maps, and rows with no latitude or longitude, are skipped and listed in the report.
 
-## Distances
+## Small differences
 
-Rumbo works out distances on the mean Earth radius (6,371.0088 km). Maps used a slightly smaller figure, so a distance shown with one decimal can differ by about 0.15%, for example 24.6 km where Maps showed 24.7 km. Which locations fall inside a radius can change only for one right on its edge.
+Your old templates keep working, but these things can look or read a little different:
+
+- **Distances.** Rumbo works out distances on the mean Earth radius (6,371.0088 km). Maps used a slightly smaller figure, so Rumbo's distances are about 0.15% longer, which can change the last decimal: 1.5 km where Maps showed 1.4 km, or 345.3 miles where it showed 344.9. Which locations fall inside a radius can change only for one right on its edge.
+- **Country code.** `.parts.countryCode` is filled in from the country name where Maps left it empty, so `ES` can appear where there was nothing.
+- **Maps on the page.** `.embed()` and `.img()` show Rumbo's map, in the style chosen in the plugin settings, not your old tiles.
+- **Values Rumbo doesn't keep.** what3words and the parts `planet`, `system`, `arm`, `galaxy`, `group`, `cluster` and `supercluster` aren't copied.
+- **Calls Rumbo doesn't copy.** **Check my templates** marks them **Change needed** and gives the replacement.
+- **Lite.** Distance search, `.distance`, `.embed()`, `.img()`, `.imgSrcSet()` and `craft.maps.*` need Pro.
 
 ## Old calls are a bridge
 
-The old Twig calls are kept in Rumbo Maps so your site keeps working, and `craft.maps` is only registered while Maps itself isn't installed. For new templates, use Rumbo's own API, described in [the guide](README.md).
+The old Twig calls are kept in Rumbo Maps so your site keeps working with the [small differences](#small-differences) above, and `craft.maps` is only registered while Maps itself isn't installed. For new templates, use Rumbo's own API, described in [the guide](README.md).

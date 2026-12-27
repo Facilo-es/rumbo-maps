@@ -2,7 +2,7 @@
 
 **More info:** https://facilo.es/proyectos/rumbo-maps/
 
-Put your shops, offices or venues on a map and let people find the nearest one. Rumbo Maps gives Craft a location field, maps and a ready store finder with search and "near me", with no API key needed. Coming from Maps by Ether Creative? Your locations and templates move over in one click: see [Moving from Maps](docs/moving-from-maps.md).
+Put your shops, offices or venues on a map and let people find the nearest one. Rumbo Maps gives Craft a location field, maps and a ready store finder (Pro) with search and "near me", with no API key needed. Coming from Maps by Ether Creative? Your locations move over in one click, and your templates keep working with [small differences](docs/moving-from-maps.md#small-differences), such as rounded distances: see [Moving from Maps](docs/moving-from-maps.md).
 
 ## Editions
 
