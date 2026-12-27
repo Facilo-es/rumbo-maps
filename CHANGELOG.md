@@ -1,5 +1,27 @@
 # Release Notes for Rumbo Maps
 
+## 2.0.0-beta.1 - 2026-12-27
+
+The first beta for Craft 6. It needs Craft 6 and PHP 8.5, and was tested on Craft 6.0.0-beta.6 with MySQL 8.4. Try it on a copy of your site first. On Craft 5, stay on 1.x.
+
+### Changed
+- Rumbo Maps runs on Craft 6, with the same field, templates and settings as 1.x.
+
+### Fixed
+- Address suggestions show their address, and picking one saves it. They were blank in 1.0.1.
+- "Update address from pin" fills in the address.
+- The countries set in the field limit the address suggestions.
+
+### Known issues
+- `orderBy('distance')` without a location in the same query stops with the error "Unknown column 'distance'". In 1.x it was ignored. Only sort by distance when the query has a location.
+
+### Not tested yet on Craft 6
+- PostgreSQL and MariaDB.
+- Search insights and importing locations.
+- Google, Mapbox, MapTiler, HERE and Apple. Only OpenFreeMap and Nominatim were tried.
+- Sites with several languages, and locations inside Matrix in the editor.
+- Updating a Craft 5 site that already uses Rumbo Maps 1.x.
+
 ## 1.0.1 - 2026-12-26
 
 Tested with Maps 5.2.0.

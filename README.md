@@ -19,11 +19,11 @@ Put your shops, offices or venues on a map and let people find the nearest one. 
 
 ## Requirements
 
-Craft CMS 5.5 or later, PHP 8.2 or later, and MySQL, MariaDB or PostgreSQL.
+Craft CMS 6 (tested on 6.0.0-beta.6), PHP 8.5 or later, and MySQL, MariaDB or PostgreSQL. This is a beta, tested on MySQL only: try it on a copy of your site first. On Craft 5, use Rumbo Maps 1.x.
 
 ## Setup
 
-1. Install Rumbo Maps from the Plugin Store.
+1. Install the beta with Composer: `composer require "facilo/rumbo-maps:^2.0@beta"`, then `php craft plugin/install rumbo-maps`.
 2. Add a **Location** field to a section's field layout. Its handle is `location` in the examples below.
 3. Out of the box, maps use OpenFreeMap and addresses are looked up with Nominatim, both free and keyless. To use another service, open **Settings → Rumbo Maps** and add its key. Use an environment variable such as `$GOOGLE_MAPS_KEY`, so the key stays out of project config.
 

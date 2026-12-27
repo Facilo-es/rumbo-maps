@@ -42,17 +42,17 @@
 {{ forms.lightswitchField({ label: 'Find the position of Craft’s own addresses'|t('rumbo-maps'), instructions: 'When a user, store or order address is saved, a background job adds its latitude and longitude, so it can go on maps and in nearest searches with rumbo.addresses().'|t('rumbo-maps'), name: 'geocodeAddresses', on: settings.geocodeAddresses }) }}
 </div>
 
-<div id="locator" class="hidden">
+<div id="locator">
 {% include 'rumbo-maps/settings/_locator' %}
 </div>
 
-<div id="privacy" class="hidden">
+<div id="privacy">
 <h2>{{ 'Privacy'|t('rumbo-maps') }}</h2>
 {{ forms.lightswitchField({ label: 'Load maps only after the visitor agrees'|t('rumbo-maps'), instructions: 'Map providers receive your visitor\'s IP address when a map loads. Turn this on if your cookie banner asks for consent before loading outside content.'|t('rumbo-maps'), name: 'consentRequired', on: settings.consentRequired }) }}
 {{ forms.lightswitchField({ label: 'Collect search insights'|t('rumbo-maps'), instructions: 'Keeps only the town or postcode searched, for 13 months.'|t('rumbo-maps'), name: 'collectInsights', on: settings.collectInsights }) }}
 </div>
 
-<div id="visitors" class="hidden">
+<div id="visitors">
 <h2>{{ 'Visitor location'|t('rumbo-maps') }}{% if not isPro %} <span class="light">· Pro</span>{% endif %}</h2>
 {{ forms.autosuggestField({ label: 'GeoLite2 City database'|t('rumbo-maps'), instructions: 'Path to the GeoLite2-City.mmdb file you download free from MaxMind. Visitor positions are read on your server, and no data leaves it.'|t('rumbo-maps'), name: 'geoLiteDb', value: settings.geoLiteDb, suggestEnvVars: true, suggestAliases: true, placeholder: '@storage/geoip/GeoLite2-City.mmdb' }) }}
 {{ forms.editableTableField({

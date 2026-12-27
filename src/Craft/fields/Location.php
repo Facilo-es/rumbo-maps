@@ -266,12 +266,31 @@ class Location extends Field implements PreviewableFieldInterface
         return LocationGql::argumentType();
     }
 
-    /** Proximity arrays are handled by the Proximity service; other values match on "has a location". */
-    public static function queryCondition(array $instances, mixed $value, array &$params): array|string|\yii\db\ExpressionInterface|false|null
+    /**
+     * Craft 6 calls modifyQuery() instead of Craft 5's queryCondition(). Proximity arrays go to the
+     * Proximity service. `:empty:` and `:notempty:` check the plugin's own index (a row exists exactly
+     * when the value isn't empty), because Craft 6.0.0-alpha's whereParam() builds broken SQL for
+     * `:notempty:` on a JSON field on MySQL. Other values keep Craft's own matching.
+     */
+    public static function modifyQuery(\Illuminate\Database\Query\Builder $query, array $instances, mixed $value, \CraftCms\Cms\Element\Queries\Contracts\ElementQueryInterface $elementQuery): void
     {
         if (is_array($value) && !array_is_list($value)) {
-            return null;
+            if (\facilo\rumbo\Craft\Proximity::isProximity($value) && $elementQuery instanceof \CraftCms\Cms\Element\Queries\ElementQuery) {
+                Plugin::getInstance()->proximity->modify($query, $elementQuery, $instances[0]->handle, $value);
+            }
+            return;
         }
-        return parent::queryCondition($instances, $value, $params);
+        $empty = is_string($value) ? strtolower(trim($value)) : null;
+        if (in_array($empty, [':empty:', ':notempty:', 'not :empty:'], true)) {
+            $fieldIds = array_map(fn(self $field) => $field->id, $instances);
+            $exists = fn(\Illuminate\Database\Query\Builder $sub) => $sub->selectRaw('1')
+                ->from(\facilo\rumbo\Craft\Proximity::LOCATIONS_TABLE . ' as rumbo_has')
+                ->whereColumn('rumbo_has.elementId', 'elements.id')
+                ->whereColumn('rumbo_has.siteId', 'elements_sites.siteId')
+                ->whereIn('rumbo_has.fieldId', $fieldIds);
+            $empty === ':empty:' ? $query->whereNotExists($exists) : $query->whereExists($exists);
+            return;
+        }
+        parent::modifyQuery($query, $instances, $value, $elementQuery);
     }
 }

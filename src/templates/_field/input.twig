@@ -1,5 +1,4 @@
-{# The editor app mounts here (F1). Without JavaScript the inputs below still post the value. #}
-{% import '_includes/forms' as forms %}
+{# The editor app mounts here (F1). No <noscript> copies of the inputs: Craft 6 turns them into live ones, which then win over the edited value. #}
 <div class="rumbo-field" data-rumbo-field id="{{ name|namespaceInputId }}-rumbo">
   <script type="application/json" data-rumbo-field-config>{{ config|json_encode|raw }}</script>
   {# Rendered here, not by JS, so Craft's first snapshot of the form already holds them and opening an entry never makes a draft. #}
@@ -40,9 +39,4 @@
       </div>
     {% endif %}
   </div>
-  <noscript>
-    {{ forms.textField({ label: 'Address'|t('rumbo-maps'), name: name ~ '[address]', value: value.address ?? '' }) }}
-    {{ forms.textField({ label: 'Latitude'|t('rumbo-maps'), name: name ~ '[lat]', value: value.lat ?? '' }) }}
-    {{ forms.textField({ label: 'Longitude'|t('rumbo-maps'), name: name ~ '[lng]', value: value.lng ?? '' }) }}
-  </noscript>
 </div>

@@ -16,3 +16,11 @@
 .rumbo-f-coord{display:grid;gap:4px;flex:1;min-width:160px}
 .rumbo-f-coord label{font-weight:600}
 .rumbo-field .maplibregl-ctrl-attrib{display:block!important}
+
+/* Craft 6 no longer styles .text, .fullwidth and .btn, so the field brings its own. */
+.rumbo-field input:not([type="hidden"]){box-sizing:border-box;width:100%;min-width:0;min-height:34px;margin:0;padding:6px 10px;border:1px solid #9aa5b1;border-radius:4px;background:#fff;color:#1f2933;font:inherit;line-height:1.4}
+.rumbo-field input:focus-visible,.rumbo-field .btn:focus-visible{outline:2px solid #2563eb;outline-offset:1px}
+.rumbo-field .btn{display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border:1px solid #9aa5b1;border-radius:4px;background:#f4f6f8;color:#1f2933;font:inherit;font-size:13px;cursor:pointer}
+.rumbo-field .btn:hover{background:#e4e8ec}
+.rumbo-field .btn.loading{opacity:.6;pointer-events:none}
+.rumbo-field__part,.rumbo-f-search{min-width:0}

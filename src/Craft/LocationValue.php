@@ -44,6 +44,9 @@ class LocationValue implements \JsonSerializable
             } elseif ($key === 'serviceRadius') {
                 // The editor posts the radius as text, and an empty box means none.
                 $this->serviceRadius = is_numeric($value) && (float)$value > 0 ? (float)$value : null;
+            } elseif ($key === 'address' || $key === 'source') {
+                // Craft 6 posts an empty box as null.
+                $this->$key = (string)($value ?? ($key === 'source' ? 'manual' : ''));
             } elseif (property_exists($this, $key)) {
                 $this->$key = $value;
             }

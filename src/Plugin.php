@@ -6,9 +6,6 @@ use Craft;
 use craft\base\Element;
 use craft\base\Model;
 use craft\base\Plugin as BasePlugin;
-use craft\elements\db\ElementQuery;
-use craft\events\CancelableEvent;
-use craft\events\PopulateElementEvent;
 use craft\events\RegisterComponentTypesEvent;
 use craft\events\RegisterTemplateRootsEvent;
 use craft\events\RegisterUrlRulesEvent;
@@ -109,14 +106,12 @@ class Plugin extends BasePlugin
             $event->roots['rumbo-maps'] ??= __DIR__ . '/templates';
         });
 
-        Event::on(ElementQuery::class, ElementQuery::EVENT_AFTER_PREPARE, function(CancelableEvent $event) {
-            $this->proximity->afterPrepare($event->sender);
+        // Craft 6: proximity search hooks into the query from Location::modifyQuery(); the distance column is moved onto the value here.
+        \Illuminate\Support\Facades\Event::listen(\CraftCms\Cms\Element\Queries\Events\ElementHydrating::class, function($event) {
+            $this->proximity->hydrating($event);
         });
-        Event::on(ElementQuery::class, ElementQuery::EVENT_BEFORE_POPULATE_ELEMENT, function(PopulateElementEvent $event) {
-            $this->proximity->beforePopulate($event->sender, $event);
-        });
-        Event::on(ElementQuery::class, ElementQuery::EVENT_AFTER_POPULATE_ELEMENT, function(PopulateElementEvent $event) {
-            $this->proximity->afterPopulate($event->element);
+        \Illuminate\Support\Facades\Event::listen(\CraftCms\Cms\Element\Queries\Events\ElementHydrated::class, function($event) {
+            $this->proximity->hydrated($event);
         });
         Event::on(Gc::class, Gc::EVENT_RUN, function() {
             $this->geocoding->collectGarbage();
@@ -165,32 +160,6 @@ class Plugin extends BasePlugin
     protected function createSettingsModel(): ?Model
     {
         return new Settings();
-    }
-
-    public function getSettingsResponse(): mixed
-    {
-        return $this->tabbedSettings(false);
-    }
-
-    public function getReadOnlySettingsResponse(): mixed
-    {
-        return $this->tabbedSettings(true);
-    }
-
-    /** Craft's own settings page, with tabs for the panes in settings/index.twig. */
-    private function tabbedSettings(bool $readOnly): \yii\web\Response
-    {
-        $view = Craft::$app->getView();
-        $html = $view->namespaceInputs(fn() => $readOnly
-            ? (string)\craft\helpers\Html::disableInputs(fn() => $this->settingsHtml())
-            : (string)$this->settingsHtml(), 'settings');
-        /** @var \craft\web\Controller $controller */
-        $controller = Craft::$app->controller;
-        return $controller->renderTemplate('rumbo-maps/settings/_page', [
-            'plugin' => $this,
-            'settingsHtml' => $html,
-            'readOnly' => $readOnly,
-        ]);
     }
 
     protected function settingsHtml(): ?string
