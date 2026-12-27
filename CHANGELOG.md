@@ -1,5 +1,18 @@
 # Release Notes for Rumbo Maps
 
+## 1.0.2 - 2026-12-27
+
+Address search in the field editor was broken in 1.0.0 and 1.0.1. Suggestions had no text, and picking one saved the position with an empty address. Please update if you use the address search.
+
+To repair a location saved without its address, open the entry, click “Update address from pin”, check the address and save.
+
+### Fixed
+- Address suggestions show their text, and a picked address is saved with it.
+- “Update address from pin” fills in the address. Before, it always said nothing was found.
+- A field limited to several countries only suggests addresses in those countries. Before, only a limit of one country worked.
+- A field's search bias area is used when suggesting addresses, including an area moved from Maps. Before, it was ignored.
+- The move screen now says that templates keep working with the small differences listed in the docs.
+
 ## 1.0.1 - 2026-12-26
 
 Tested with Maps 5.2.0.

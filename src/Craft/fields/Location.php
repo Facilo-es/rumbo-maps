@@ -60,6 +60,11 @@ class Location extends Field implements PreviewableFieldInterface
         if (isset($config['countries']) && is_string($config['countries'])) {
             $config['countries'] = self::parseCountries($config['countries']);
         }
+        // A moved field has its area with named sides.
+        if (isset($config['searchBias']['minLng'], $config['searchBias']['minLat'], $config['searchBias']['maxLng'], $config['searchBias']['maxLat'])) {
+            $area = $config['searchBias'];
+            $config['searchBias'] = implode(',', [$area['minLng'], $area['minLat'], $area['maxLng'], $area['maxLat']]);
+        }
         if (array_key_exists('searchBias', $config) && !is_array($config['searchBias'])) {
             $config['searchBias'] = self::parseBias((string)$config['searchBias']);
         }

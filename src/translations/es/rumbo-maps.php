@@ -204,7 +204,7 @@ return [
     'Service radius (km)' => 'Radio de servicio (km)',
     'How far you travel to customers from here. Leave empty for none.' => 'Hasta dónde vas a ver clientes desde aquí. Déjalo vacío si no aplica.',
     'Move from Maps by Ether Creative' => 'Pasar desde Maps de Ether Creative',
-    'Copy every location and field setting into Rumbo Maps. Your field handles stay the same, so your templates keep working. Keep Maps installed until this is done: uninstalling it deletes its locations.' => 'Copia cada ubicación y cada ajuste de campo a Rumbo Maps. Los identificadores de tus campos no cambian, así que tus plantillas siguen funcionando. Deja Maps instalado hasta terminar: al desinstalarlo se borran sus ubicaciones.',
+    'Copy every location and field setting into Rumbo Maps. Your field handles stay the same, so your templates keep working, with the small differences listed in the docs. Keep Maps installed until this is done: uninstalling it deletes its locations.' => 'Copia cada ubicación y cada ajuste de campo a Rumbo Maps. Los identificadores de tus campos no cambian, así que tus plantillas siguen funcionando, con las pequeñas diferencias que explica la documentación. Deja Maps instalado hasta terminar: al desinstalarlo se borran sus ubicaciones.',
     'Run this while Maps is still installed.' => 'Hazlo mientras Maps siga instalado.',
     'Uninstalling Maps deletes its table of locations, and after that there is nothing left to copy.' => 'Al desinstalar Maps se borra su tabla de ubicaciones, y después ya no queda nada que copiar.',
     'The Maps table is gone, so these fields have nothing left to copy.' => 'La tabla de Maps ya no existe, así que estos campos no tienen nada que copiar.',

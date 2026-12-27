@@ -25,14 +25,18 @@ class GeoController extends Controller
         if (mb_strlen($q) < 3) {
             return $this->asJson(['ok' => true, 'results' => []]);
         }
-        $countries = array_filter(array_map('strval', (array)$request->getParam('countries', [])));
-        $bias = $request->getParam('bias');
+        // The field sends both lists as comma-separated text.
+        $list = fn(string $key) => array_values(array_filter(array_map('trim', explode(',', implode(',', (array)$request->getParam($key, [])))), fn(string $v) => $v !== ''));
+        $countries = $list('countries');
+        // West, south, east, north, as the field setting has them.
+        $area = array_map('floatval', $list('bias'));
+        $bias = count($area) === 4 ? array_combine(['minLng', 'minLat', 'maxLng', 'maxLat'], $area) : null;
         $geo = Plugin::getInstance()->geocoding;
-        $results = $geo->lookup(mb_substr($q, 0, 200), $countries, 5, is_array($bias) && count($bias) === 4 ? array_map('floatval', $bias) : null, true);
+        $results = $geo->lookup(mb_substr($q, 0, 200), $countries, 5, $bias, true);
         return $this->asJson([
             'ok' => $geo->lastError === null,
             'error' => $geo->lastError,
-            'results' => array_map(fn(GeoResult $r) => $r->toArray(), $results),
+            'results' => array_map(self::row(...), $results),
         ]);
     }
 
@@ -43,6 +47,12 @@ class GeoController extends Controller
         $lng = (float)$request->getRequiredParam('lng');
         $geo = Plugin::getInstance()->geocoding;
         $result = $geo->reverse($lat, $lng);
-        return $this->asJson(['ok' => $geo->lastError === null, 'error' => $geo->lastError, 'result' => $result?->toArray()]);
+        return $this->asJson(['ok' => $geo->lastError === null, 'error' => $geo->lastError, 'results' => $result ? [self::row($result)] : []]);
+    }
+
+    /** A result the way field.js reads it, where the address line is "address". */
+    private static function row(GeoResult $r): array
+    {
+        return ['address' => $r->formatted] + $r->toArray();
     }
 }
